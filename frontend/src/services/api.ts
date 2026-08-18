@@ -5,7 +5,7 @@ import {
   SimulatorResponse, CopilotResponse, GlobalSearchResponse
 } from '../types';
 
-const API_BASE = '/api';
+const API_BASE = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api`;
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${url}`, {
