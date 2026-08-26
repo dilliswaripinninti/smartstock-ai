@@ -3,6 +3,8 @@ import {
   Settings, Sliders, Database, ShieldCheck,
   Server, Cpu, CheckCircle2, RefreshCw
 } from 'lucide-react';
+import { api } from '../services/api';
+
 
 interface SettingsPageProps {
   showToast: (type: 'success' | 'error' | 'info', title: string, message: string) => void;
@@ -124,9 +126,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ showToast }) => {
 
       {/* Database & Persistence Info */}
       <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-4 text-xs">
-        <div className="flex items-center space-x-2 text-sm font-bold text-white">
-          <Database className="w-4 h-4 text-emerald-400" />
-          <span>SQLite Database Persistence Diagnostics</span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-sm font-bold text-white">
+            <Database className="w-4 h-4 text-emerald-400" />
+            <span>SQLite Database Persistence Diagnostics</span>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await api.resetDemoData();
+                showToast('success', 'Database Reset', res.message);
+                setTimeout(() => window.location.reload(), 800);
+              } catch (err: any) {
+                showToast('error', 'Reset Failed', err.message);
+              }
+            }}
+            className="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Reset Demo Dataset</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -147,3 +167,4 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ showToast }) => {
     </div>
   );
 };
+

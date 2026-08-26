@@ -1,11 +1,15 @@
 import os
 import sys
 import datetime
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.database import SessionLocal, engine, Base
-from app.models.entities import Product, Order, OrderItem, WarehouseException, Decision, ReorderRecommendation
+from app.models.entities import (
+    Base, Product, Order, OrderItem, WarehouseException, Decision,
+    ReorderRecommendation, Bottleneck, PickingTask, ActivityLog
+)
 from app.services.seed import seed_database_if_empty
 from app.services.priority_engine import calculate_order_priority
 from app.services.allocation_engine import allocate_order_smartly
@@ -21,10 +25,18 @@ def test_all_backend_engines():
     print("RUNNING SMARTSTOCK AI BACKEND TEST SUITE")
     print("========================================")
 
-    db = SessionLocal()
+    # Use an isolated in-memory test database for idempotent test execution
+    test_engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=test_engine)
+    TestSession = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+    db = TestSession()
+
     try:
+        # Seed test database with canonical dataset
+        seed_database_if_empty(db)
+
         # 1. Test Priority Engine
-        now = datetime.datetime.utcnow()
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
         score, p_class, reasons, breakdown = calculate_order_priority(
             delivery_deadline=now + datetime.timedelta(hours=4),
             customer_tier="Platinum",
@@ -40,6 +52,7 @@ def test_all_backend_engines():
 
         # 2. Test Reorder Engine & Stockout Prediction
         p101 = db.query(Product).filter(Product.sku == "SKU-101").first()
+        assert p101 is not None
         calc = calculate_product_health_and_stockout(p101)
         print(f"[TEST 2] SKU-101 Health: Avail = {calc['available_quantity']}, Days until stockout = {calc['days_until_stockout']}, Status = {calc['status']}")
         assert calc["available_quantity"] == 7

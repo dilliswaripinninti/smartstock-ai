@@ -142,5 +142,7 @@ export const api = {
   getReorders: () => fetchJson<ReorderRecommendation[]>('/reorders'),
   placeReorderPO: (recId: number) => fetchJson<any>(`/reorders/${recId}/order`, { method: 'POST' }),
 
-  globalSearch: (query: string) => fetchJson<GlobalSearchResponse>(`/search?q=${encodeURIComponent(query)}`)
+  globalSearch: (query: string) => fetchJson<GlobalSearchResponse>(`/search?q=${encodeURIComponent(query)}`),
+
+  resetDemoData: () => fetchJson<{ message: string }>('/system/reset-demo', { method: 'POST' })
 };

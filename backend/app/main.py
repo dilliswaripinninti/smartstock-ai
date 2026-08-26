@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base, SessionLocal
@@ -9,10 +10,24 @@ from app.api.router import api_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("SmartStockAI")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Initializing SQLite database tables...")
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        logger.info("Checking and seeding realistic warehouse dataset...")
+        seed_database_if_empty(db)
+        logger.info("SmartStock AI database ready.")
+    finally:
+        db.close()
+    yield
+
 app = FastAPI(
     title="SmartStock AI - Backend Engine",
     description="Intelligent Warehouse Operations & Order Fulfillment Platform",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Enable CORS for frontend
@@ -24,18 +39,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.on_event("startup")
-def on_startup():
-    logger.info("Initializing SQLite database tables...")
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        logger.info("Checking and seeding realistic warehouse dataset...")
-        seed_database_if_empty(db)
-        logger.info("SmartStock AI database ready.")
-    finally:
-        db.close()
-
 app.include_router(api_router, prefix="/api")
 
 @app.get("/health")
@@ -43,7 +46,7 @@ def health_check():
     return {
         "status": "healthy",
         "service": "SmartStock AI Engine",
-        "timestamp": "2026-08-18T11:15:00Z"
+        "version": "1.0.0"
     }
 
 @app.get("/")

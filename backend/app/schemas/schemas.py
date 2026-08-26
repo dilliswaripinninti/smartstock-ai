@@ -1,6 +1,6 @@
 from typing import List, Optional, Dict, Any
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 # ----------------- Users -----------------
 class UserBase(BaseModel):
@@ -12,8 +12,8 @@ class UserBase(BaseModel):
 class UserRead(UserBase):
     id: int
     created_at: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
 
 # ----------------- Products -----------------
 class ProductBase(BaseModel):
@@ -62,8 +62,7 @@ class ProductRead(ProductBase):
     days_until_stockout: Optional[float] = None
     created_at: datetime
     updated_at: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Order Items -----------------
 class OrderItemBase(BaseModel):
@@ -83,8 +82,7 @@ class OrderItemRead(OrderItemBase):
     quantity_picked: int
     quantity_packed: int
     status: str
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Orders -----------------
 class OrderCreate(BaseModel):
@@ -111,8 +109,7 @@ class OrderRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     items: List[OrderItemRead] = []
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Tasks -----------------
 class PickingTaskRead(BaseModel):
@@ -132,8 +129,7 @@ class PickingTaskRead(BaseModel):
     customer_name: Optional[str] = None
     priority_level: Optional[str] = None
     items_count: Optional[int] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PackingTaskRead(BaseModel):
     id: int
@@ -148,8 +144,7 @@ class PackingTaskRead(BaseModel):
     order_number: Optional[str] = None
     customer_name: Optional[str] = None
     priority_level: Optional[str] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class QCCheckRead(BaseModel):
     id: int
@@ -166,8 +161,7 @@ class QCCheckRead(BaseModel):
     checked_at: datetime
     order_number: Optional[str] = None
     customer_name: Optional[str] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class DispatchRead(BaseModel):
     id: int
@@ -182,8 +176,7 @@ class DispatchRead(BaseModel):
     order_number: Optional[str] = None
     customer_name: Optional[str] = None
     priority_level: Optional[str] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Exceptions & Decisions -----------------
 class WarehouseExceptionRead(BaseModel):
@@ -202,8 +195,7 @@ class WarehouseExceptionRead(BaseModel):
     resolved_at: Optional[datetime] = None
     order_number: Optional[str] = None
     product_sku: Optional[str] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ExceptionResolveRequest(BaseModel):
     resolution_notes: str = "Resolved by Operations Lead via AI recommendation"
@@ -220,8 +212,7 @@ class DecisionRead(BaseModel):
     is_applied: bool
     created_at: datetime
     applied_at: Optional[datetime] = None
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Notifications & Logs -----------------
 class NotificationRead(BaseModel):
@@ -233,8 +224,7 @@ class NotificationRead(BaseModel):
     is_read: bool
     action_url: Optional[str] = None
     created_at: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ActivityLogRead(BaseModel):
     id: int
@@ -245,8 +235,7 @@ class ActivityLogRead(BaseModel):
     description: str
     performed_by: str
     timestamp: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Reorder Recommendations & Bottlenecks -----------------
 class ReorderRecommendationRead(BaseModel):
@@ -260,8 +249,7 @@ class ReorderRecommendationRead(BaseModel):
     days_until_stockout: float
     status: str
     created_at: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class BottleneckRead(BaseModel):
     id: int
@@ -274,8 +262,7 @@ class BottleneckRead(BaseModel):
     recommendation: str
     is_active: bool
     detected_at: datetime
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Dashboard & Analytics -----------------
 class DashboardMetrics(BaseModel):

@@ -14,7 +14,7 @@ from app.models.entities import (
 )
 from app.schemas.schemas import (
     ProductRead, ProductCreate, ProductUpdate, ProductStockAdjust, ProductReportDamage,
-    OrderRead, OrderCreate, PickingTaskRead, PackingTaskRead, QCCheckRead, DispatchRead,
+    OrderRead, OrderCreate, OrderItemRead, PickingTaskRead, PackingTaskRead, QCCheckRead, DispatchRead,
     WarehouseExceptionRead, ExceptionResolveRequest, DecisionRead,
     NotificationRead, ActivityLogRead, ReorderRecommendationRead, BottleneckRead,
     DashboardMetrics, AnalyticsResponse, SimulatorRequest, SimulatorResponse,
@@ -28,6 +28,7 @@ from app.services.exception_engine import create_warehouse_exception, resolve_wa
 from app.services.bottleneck_engine import analyze_warehouse_bottlenecks
 from app.services.simulator import run_what_if_simulation
 from app.services.copilot_service import ask_smartstock_copilot
+from app.services.seed import reset_and_reseed_database
 
 api_router = APIRouter()
 
@@ -157,8 +158,8 @@ def get_dashboard_metrics(db: Session = Depends(get_db)):
         warehouse_health_score=health_score,
         health_breakdown=health_breakdown,
         ai_operational_decisions=ai_decisions_list,
-        recent_activity=[ActivityLogRead.from_orm(a) for a in activity],
-        active_bottlenecks=[BottleneckRead.from_orm(b) for b in bottlenecks],
+        recent_activity=[ActivityLogRead.model_validate(a) for a in activity],
+        active_bottlenecks=[BottleneckRead.model_validate(b) for b in bottlenecks],
         low_stock_products=p_reads
     )
 
@@ -404,14 +405,14 @@ def get_order_detail(order_id: int, db: Session = Depends(get_db)):
     dispatch = db.query(Dispatch).filter(Dispatch.order_id == order.id).first()
 
     return {
-        "order": OrderRead.from_orm(order),
-        "items": [OrderItemRead.from_orm(i) for i in items],
-        "activity_logs": [ActivityLogRead.from_orm(l) for l in logs],
-        "exceptions": [WarehouseExceptionRead.from_orm(e) for e in exceptions],
-        "picking_task": PickingTaskRead.from_orm(picking) if picking else None,
-        "packing_task": PackingTaskRead.from_orm(packing) if packing else None,
-        "qc_check": QCCheckRead.from_orm(qc) if qc else None,
-        "dispatch": DispatchRead.from_orm(dispatch) if dispatch else None
+        "order": OrderRead.model_validate(order),
+        "items": [OrderItemRead.model_validate(i) for i in items],
+        "activity_logs": [ActivityLogRead.model_validate(l) for l in logs],
+        "exceptions": [WarehouseExceptionRead.model_validate(e) for e in exceptions],
+        "picking_task": PickingTaskRead.model_validate(picking) if picking else None,
+        "packing_task": PackingTaskRead.model_validate(packing) if packing else None,
+        "qc_check": QCCheckRead.model_validate(qc) if qc else None,
+        "dispatch": DispatchRead.model_validate(dispatch) if dispatch else None
     }
 
 @api_router.post("/orders", response_model=OrderRead)
@@ -1054,3 +1055,12 @@ def global_search(q: str = Query(..., min_length=1), db: Session = Depends(get_d
         total_results=len(results),
         results=results
     )
+
+@api_router.post("/system/reset-demo")
+def reset_demo_data(db: Session = Depends(get_db)):
+    """
+    Resets the SQLite warehouse database to canonical initial state for hackathon demos.
+    """
+    reset_and_reseed_database(db)
+    return {"message": "Warehouse database successfully re-seeded to demo baseline."}
+

@@ -639,3 +639,28 @@ def seed_database_if_empty(db: Session):
     db.add_all(notifications)
 
     db.commit()
+
+def reset_and_reseed_database(db: Session):
+    """
+    Clears all tables and re-seeds with the canonical realistic dataset.
+    """
+    # Delete child tables first
+    db.query(ActivityLog).delete()
+    db.query(Notification).delete()
+    db.query(Decision).delete()
+    db.query(WarehouseException).delete()
+    db.query(Dispatch).delete()
+    db.query(QCCheck).delete()
+    db.query(PackingTask).delete()
+    db.query(PickingTask).delete()
+    db.query(InventoryTransaction).delete()
+    db.query(ReorderRecommendation).delete()
+    db.query(Bottleneck).delete()
+    db.query(OrderItem).delete()
+    db.query(Order).delete()
+    db.query(Product).delete()
+    db.query(User).delete()
+    db.commit()
+
+    seed_database_if_empty(db)
+
